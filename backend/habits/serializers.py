@@ -6,4 +6,4 @@ class HabitSerializer(serializers.ModelSerializer):
     class Meta:
         model = Habit
         fields = ["id", "user", "created", "updated", "title", "description", "icon"]
-        read_only_fields = ["id", "created", "updated"]
+        read_only_fields = ["id", "user", "created", "updated"]
