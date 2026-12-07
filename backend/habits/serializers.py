@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from habits.models import Habit, Record
+from habits.models import Habit, Record, Template
 
 
 class HabitSerializer(serializers.ModelSerializer):
@@ -9,11 +9,8 @@ class HabitSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "user", "created", "updated"]
 
 
-class RecordSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Record
-        fields = ["id", "habit", "created", "updated", "content", "recorded", "level"]
-        read_only_fields = ["id", "created", "updated"]
+class HabitRelatedSerializer(serializers.ModelSerializer):
+    """Restrict writable habit references to the authenticated user's habits."""
 
     def get_fields(self):
         fields = super().get_fields()
@@ -24,6 +21,20 @@ class RecordSerializer(serializers.ModelSerializer):
             else Habit.objects.none()
         )
         return fields
+
+
+class RecordSerializer(HabitRelatedSerializer):
+    class Meta:
+        model = Record
+        fields = ["id", "habit", "created", "updated", "content", "recorded", "level"]
+        read_only_fields = ["id", "created", "updated"]
+
+
+class TemplateSerializer(HabitRelatedSerializer):
+    class Meta:
+        model = Template
+        fields = ["id", "habit", "created", "updated", "content"]
+        read_only_fields = ["id", "created", "updated"]
 
 
 class HeatMapRecordSerializer(serializers.ModelSerializer):

@@ -3,19 +3,20 @@ from datetime import timedelta
 from django.db.models import Prefetch
 from django.utils import timezone
 from django.utils.functional import cached_property
+from rest_framework import permissions, serializers, viewsets
 from rest_framework.exceptions import ValidationError
-from habits.models import Habit, Record
-from habits.serializers import HabitReadSerializer, HabitSerializer, RecordSerializer
-from habits.permissions import IsOwner, IsRecordOwner
-from rest_framework import permissions
-from rest_framework import viewsets
+from habits.models import Habit, Record, Template
+from habits.serializers import (
+    HabitReadSerializer,
+    HabitSerializer,
+    RecordSerializer,
+    TemplateSerializer,
+)
+from habits.permissions import IsOwner, IsRecordTemplateOwner
 
 
 class HabitViewSet(viewsets.ModelViewSet):
-    """
-    This ViewSet automatically provides `list`, `create`, `retrieve`,
-    `update` and `destroy` actions.
-    """
+    """Manage the authenticated user's habits and optional heatmap records."""
 
     queryset = Habit.objects.all()
     serializer_class = HabitSerializer
@@ -31,14 +32,18 @@ class HabitViewSet(viewsets.ModelViewSet):
             raise ValidationError({"days": "0から365の整数を指定してください。"})
         return days
 
+    @property
+    def include_records(self):
+        return self.action in ("list", "retrieve") and self.record_days > 0
+
     def get_serializer_class(self):
-        if self.action in ("list", "retrieve") and self.record_days > 0:
+        if self.include_records:
             return HabitReadSerializer
         return HabitSerializer
 
     def get_queryset(self):
         queryset = Habit.objects.filter(user=self.request.user)
-        if self.action in ("list", "retrieve") and self.record_days > 0:
+        if self.include_records:
             today = timezone.localdate()
             records = Record.objects.filter(
                 recorded__range=(today - timedelta(days=self.record_days - 1), today)
@@ -52,28 +57,29 @@ class HabitViewSet(viewsets.ModelViewSet):
         serializer.save(user=self.request.user)
 
 
-class RecordViewSet(viewsets.ModelViewSet):
-    """
-    This ViewSet automatically provides `list`, `create`, `retrieve`,
-    `update` and `destroy` actions.
-    """
+class HabitRelatedViewSet(viewsets.ModelViewSet):
+    """Scope habit-related resources to their owner and optional habit filter."""
 
-    queryset = Record.objects.all()
-    serializer_class = RecordSerializer
-    permission_classes = [permissions.IsAuthenticated, IsRecordOwner]
+    permission_classes = [permissions.IsAuthenticated, IsRecordTemplateOwner]
 
     def get_queryset(self):
-        queryset = Record.objects.filter(habit__user=self.request.user).select_related(
-            "habit"
-        )
+        queryset = super().get_queryset().filter(
+            habit__user=self.request.user
+        ).select_related("habit")
         habit_id = self.request.query_params.get("habit_id")
         if habit_id is not None:
-            userHabitIds = Habit.objects.filter(user=self.request.user).values_list(
-                "id", flat=True
-            )
-            if habit_id not in userHabitIds:
-                raise ValidationError(
-                    "You do not have permission to access this habit's records."
-                )
+            habit_id = serializers.IntegerField(
+                min_value=1, max_value=9223372036854775807
+            ).run_validation(habit_id)
             queryset = queryset.filter(habit_id=habit_id)
         return queryset
+
+
+class RecordViewSet(HabitRelatedViewSet):
+    queryset = Record.objects.all()
+    serializer_class = RecordSerializer
+
+
+class TemplateViewSet(HabitRelatedViewSet):
+    queryset = Template.objects.all()
+    serializer_class = TemplateSerializer

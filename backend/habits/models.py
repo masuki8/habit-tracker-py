@@ -22,7 +22,19 @@ class Record(models.Model):
     updated = models.DateTimeField(auto_now=True)
     content = models.TextField(blank=False)
     recorded = models.DateField(blank=False)
-    level = models.IntegerField(default=3, validators=[MinValueValidator(1), MaxValueValidator(5)])
+    level = models.IntegerField(
+        default=3, validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+
+    class Meta:
+        ordering = ["created"]
+
+
+class Template(models.Model):
+    habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name="templates")
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+    content = models.TextField(blank=False)
 
     class Meta:
         ordering = ["created"]

@@ -177,19 +177,20 @@ paths:
         required: true
         schema:
           type: integer
-      - name: days
-        in: query
-        required: false
-        schema:
-          type: integer
-          minimum: 0
-          maximum: 365
-          default: 0
     get:
       tags:
         - Habit
       summary: Habit取得
       description: days省略または0ならHabitのみ。1〜365なら今日（日本時間）を含む指定日数分のrecordsを返す。同日は最大levelに集約。
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 365
+            default: 0
       responses:
         '200':
           description: 成功
@@ -403,7 +404,7 @@ components:
       properties:
         id:
           type: integer
-        habit_id:
+        habit:
           type: integer
         content:
           type: string
