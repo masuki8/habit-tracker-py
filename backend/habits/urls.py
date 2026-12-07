@@ -1,13 +1,8 @@
-from django.urls import path, include
-from rest_framework.routers import DefaultRouter
+from django.urls import include, path
+from rest_framework.routers import SimpleRouter
+from habits.views import HabitViewSet, RecordViewSet
 
-from habits import views
-
-# Create a router and register our ViewSets with it.
-router = DefaultRouter()
-router.register(r"", views.HabitViewSet, basename="habit")
-
-# The API URLs are now determined automatically by the router.
-urlpatterns = [
-    path("", include(router.urls)),
-]
+router = SimpleRouter()
+router.register("habits", HabitViewSet, basename="habit")
+router.register("records", RecordViewSet, basename="record")
+urlpatterns = [path("", include(router.urls))]
