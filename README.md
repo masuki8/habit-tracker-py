@@ -1,5 +1,7 @@
 # Habit Tracker Py
 
+API仕様: [openapi.yaml](./backend/openapi.yaml)
+
 ```
 docker compose exec backend bash
 ```

@@ -1,0 +1,383 @@
+---
+openapi: 3.0.3
+info:
+  title: Habit Tracker API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8000
+    description: ローカル開発環境用
+tags:
+  - name: Authentication
+    description: 認証関連のAPI
+  - name: Habit
+    description: Habit関連のAPI
+  - name: Record
+    description: Record関連のAPI
+paths:
+  '/users/':
+    description: 管理者（is_staff）のみ利用可能。
+    get:
+      tags:
+        - Authentication
+      summary: User一覧
+      responses:
+        '200':
+          description: 一覧
+    post:
+      tags:
+        - Authentication
+      summary: User作成
+      responses:
+        '201':
+          description: 作成済み
+  '/users/{id}/':
+    description: 管理者（is_staff）のみ利用可能。
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags:
+        - Authentication
+      summary: User取得
+      responses:
+        '200':
+          description: 成功
+    put:
+      tags:
+        - Authentication
+      summary: User更新
+      responses:
+        '200':
+          description: 成功
+    patch:
+      tags:
+        - Authentication
+      summary: User部分更新
+      responses:
+        '200':
+          description: 成功
+    delete:
+      tags:
+        - Authentication
+      summary: User削除
+      responses:
+        '204':
+          description: 削除済み
+  '/groups/':
+    description: 管理者（is_staff）のみ利用可能。
+    get:
+      tags:
+        - Authentication
+      summary: Group一覧
+      responses:
+        '200':
+          description: 一覧
+    post:
+      tags:
+        - Authentication
+      summary: Group作成
+      responses:
+        '201':
+          description: 作成済み
+  '/groups/{id}/':
+    description: 管理者（is_staff）のみ利用可能。
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags:
+        - Authentication
+      summary: Group取得
+      responses:
+        '200':
+          description: 成功
+    put:
+      tags:
+        - Authentication
+      summary: Group更新
+      responses:
+        '200':
+          description: 成功
+    patch:
+      tags:
+        - Authentication
+      summary: Group部分更新
+      responses:
+        '200':
+          description: 成功
+    delete:
+      tags:
+        - Authentication
+      summary: Group削除
+      responses:
+        '204':
+          description: 削除済み
+
+  '/habits/':
+    description: ログインユーザー自身の習慣のみ。作成時はtitle・icon必須。descriptionは省略可能。
+    get:
+      tags:
+        - Habit
+      summary: Habit一覧 と 2週間分のrecordを返す。
+      responses:
+        '200':
+          description: 一覧
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Habit'
+                  - type: object
+                    properties:
+                      records:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/HeatMapRecord'
+    post:
+      tags:
+        - Habit
+      summary: Habit作成
+      responses:
+        '201':
+          description: 作成済み
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Habit'
+  '/habits/{id}/':
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags:
+        - Habit
+      summary: Habit取得
+      responses:
+        '200':
+          description: 成功
+    put:
+      tags:
+        - Habit
+      summary: Habit更新
+      responses:
+        '200':
+          description: 成功
+    patch:
+      tags:
+        - Habit
+      summary: Habit部分更新
+      responses:
+        '200':
+          description: 成功
+    delete:
+      tags:
+        - Habit
+      summary: Habit削除
+      responses:
+        '204':
+          description: 削除済み
+
+  '/records/':
+    get:
+      tags:
+        - Record
+      summary: Record一覧
+      parameters:
+        - name: habit_id
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 一覧
+    post:
+      tags:
+        - Record
+      summary: Record作成
+      responses:
+        '201':
+          description: 作成済み
+  '/records/{id}/':
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags:
+        - Record
+      summary: Record取得
+      responses:
+        '200':
+          description: 成功
+    put:
+      tags:
+        - Record
+      summary: Record更新
+      responses:
+        '200':
+          description: 成功
+    patch:
+      tags:
+        - Record
+      summary: Record部分更新
+      responses:
+        '200':
+          description: 成功
+    delete:
+      tags:
+        - Record
+      summary: Record削除
+      responses:
+        '204':
+          description: 削除済み
+
+  '/templates/':
+    get:
+      tags:
+        - Template
+      summary: Template一覧
+      parameters:
+        - name: habit_id
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 一覧
+    post:
+      tags:
+        - Template
+      summary: Template作成
+      responses:
+        '201':
+          description: 作成済み
+  '/templates/{id}/':
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags:
+        - Template
+      summary: Template取得
+      responses:
+        '200':
+          description: 成功
+    put:
+      tags:
+        - Template
+      summary: Template更新
+      responses:
+        '200':
+          description: 成功
+    patch:
+      tags:
+        - Template
+      summary: Template部分更新
+      responses:
+        '200':
+          description: 成功
+    delete:
+      tags:
+        - Template
+      summary: Template削除
+      responses:
+        '204':
+          description: 削除済み
+
+  '/':
+    get:
+      tags:
+        - Authentication
+      summary: APIルート
+      responses:
+        '200':
+          description: リソースへのリンク
+  '/api-auth/login/':
+    get:
+      tags:
+        - Authentication
+      summary: ブラウザ用ログイン
+      responses:
+        '302':
+          description: 成功時にリダイレクト。
+        '200':
+          description: ログインフォーム（認証失敗時も200）。
+    post:
+      tags:
+        - Authentication
+      summary: ブラウザ用ログイン
+      responses:
+        '302':
+          description: 成功時にリダイレクト。
+        '200':
+          description: ログインフォーム（認証失敗時も200）。
+  '/api-auth/logout/':
+    post:
+      tags:
+        - Authentication
+      summary: ブラウザ用ログアウト
+      responses:
+        '302':
+          description: 成功時にリダイレクト。
+
+components:
+  schemas:
+    Habit:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+    Record:
+      type: object
+      properties:
+        id:
+          type: integer
+        habit_id:
+          type: integer
+        content:
+          type: string
+        recorded:
+          type: string
+          format: date
+        level:
+          type: integer
+    Template:
+      type: object
+      properties:
+        id:
+          type: integer
+        habit_id:
+          type: integer
+        content:
+          type: string
+
+    HeatMapRecord:
+      type: object
+      properties:
+        recorded:
+          type: string
+          format: date
+        level:
+          type: integer
