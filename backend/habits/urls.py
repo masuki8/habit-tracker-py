@@ -1,10 +1,13 @@
-from django.urls import path
+from django.urls import path, include
+from rest_framework.routers import DefaultRouter
+
 from habits import views
-from rest_framework.urlpatterns import format_suffix_patterns
 
+# Create a router and register our ViewSets with it.
+router = DefaultRouter()
+router.register(r"", views.HabitViewSet, basename="habit")
+
+# The API URLs are now determined automatically by the router.
 urlpatterns = [
-    path("", views.HabitList.as_view()),
-    path("<int:pk>/", views.HabitDetail.as_view()),
+    path("", include(router.urls)),
 ]
-
-urlpatterns = format_suffix_patterns(urlpatterns)
