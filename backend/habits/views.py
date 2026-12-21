@@ -78,10 +78,14 @@ class HabitRelatedViewSet(viewsets.ModelViewSet):
 
 
 class RecordViewSet(HabitRelatedViewSet):
+    
+    permission_classes = [permissions.IsAuthenticated, IsRecordTemplateOwner]
     queryset = Record.objects.all()
     serializer_class = RecordSerializer
 
 
 class TemplateViewSet(HabitRelatedViewSet):
+    
+    permission_classes = [permissions.IsAuthenticated, IsRecordTemplateOwner]
     queryset = Template.objects.all()
     serializer_class = TemplateSerializer

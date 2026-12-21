@@ -26,7 +26,7 @@ export default function EditRecordPage() {
       try {
         const token = requireAccessToken();
         const fetchedRecord = await apiFetch<RecordResponse>(
-          `/me/records/${recordId}`,
+          `/me/records/${recordId}/`,
           {
             token,
             signal: controller.signal,
@@ -49,7 +49,7 @@ export default function EditRecordPage() {
   async function updateRecord(value: RecordFormSubmission) {
     if (!record) return;
     const token = requireAccessToken();
-    await apiFetch(`/me/records/${record.id}`, {
+    await apiFetch(`/me/records/${record.id}/`, {
       method: "PUT",
       token,
       body: JSON.stringify(value),
@@ -71,7 +71,6 @@ export default function EditRecordPage() {
     recorded: record.recorded,
     content: record.content ?? "",
     level: record.level ?? DEFAULT_LEVEL,
-    imageUrl: record.imageUrl,
   };
 
   return <RecordForm mode="edit" initialValue={initialValue} onSubmit={updateRecord} />;

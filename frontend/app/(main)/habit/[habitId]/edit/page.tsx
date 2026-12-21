@@ -28,7 +28,7 @@ export default function EditHabitPage() {
     async function fetchHabit() {
       try {
         const token = requireAccessToken();
-        const habit = await apiFetch<HabitResponse>(`/me/habits/${habitId}`, {
+        const habit = await apiFetch<HabitResponse>(`/me/habits/${habitId}/`, {
           token,
           signal: controller.signal,
         });
@@ -54,7 +54,7 @@ export default function EditHabitPage() {
 
   async function updateHabit(nextValue: HabitFormValue) {
     const token = requireAccessToken();
-    await apiFetch(`/me/habits/${habitId}`, {
+    await apiFetch(`/me/habits/${habitId}/`, {
       method: "PUT",
       token,
       body: JSON.stringify(nextValue),

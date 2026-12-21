@@ -12,16 +12,18 @@ export type HabitResponse = {
   description: string | null;
   icon: string;
   recordsCount: number;
-  records: DailyRecordResponse[];
   created: string;
   updated: string;
+};
+
+export type HabitWithRecordsResponse = HabitResponse & {
+  records: DailyRecordResponse[];
 };
 
 export type RecordResponse = {
   id: number;
   habit: number;
   content: string | null;
-  imageUrl: string | null;
   recorded: string;
   level: number | null;
 };
@@ -40,8 +42,8 @@ export type TemplateResponse = {
   id: number;
   habit: number;
   content: string;
-  createdAt: string;
-  updatedAt: string;
+  created: string;
+  updated: string;
 };
 
 export type UserResponse = {

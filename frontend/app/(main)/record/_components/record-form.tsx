@@ -31,7 +31,6 @@ export type RecordFormValue = {
   recorded: string;
   content: string;
   level: number;
-  imageUrl: string | null;
 };
 
 export type RecordFormSubmission = Omit<RecordFormValue, "habit"> & {
@@ -111,7 +110,7 @@ export function RecordForm({ mode, initialValue, onSubmit }: RecordFormProps) {
       try {
         const token = requireAccessToken();
         const response = await apiFetch<Page<TemplateResponse>>(
-          `/me/templates?habit_id=${value.habit}`,
+          `/me/templates/?habit_id=${value.habit}`,
           {
             method: "GET",
             token,
@@ -432,13 +431,13 @@ function TemplateRegistor({
         await apiFetch(`/me/templates/`, {
           method: "POST",
           token,
-          body: JSON.stringify({ habit: habit.id ,content: content }),
+          body: JSON.stringify({ habit: habit.id, content }),
         });
       } else {
-        await apiFetch(`/me/templates/${template.id}`, {
+        await apiFetch(`/me/templates/${template.id}/`, {
           method: "PATCH",
           token,
-          body: JSON.stringify({ content: content }),
+          body: JSON.stringify({ content }),
         });
       }
       saveFlashMessage({

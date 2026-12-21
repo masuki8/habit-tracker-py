@@ -15,7 +15,7 @@ export default function CreateRecordPage() {
 
   async function createRecord(value: RecordFormSubmission) {
     const token = requireAccessToken();
-    await apiFetch("/me/records", {
+    await apiFetch("/me/records/", {
       method: "POST",
       token,
       body: JSON.stringify(value),
@@ -29,7 +29,6 @@ export default function CreateRecordPage() {
     recorded: format(new Date(), DATE_FORMAT),
     content: "",
     level: DEFAULT_LEVEL,
-    imageUrl: null,
   };
 
   return <RecordForm

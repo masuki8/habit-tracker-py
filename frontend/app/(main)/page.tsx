@@ -15,11 +15,11 @@ import { ErrorScreen } from "@/components/ui/error-screen";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { apiFetch } from "@/lib/api";
 import { requireAccessToken } from "@/lib/auth-session";
-import type { HabitResponse, Page, UserResponse } from "@/types/api";
+import type { HabitWithRecordsResponse, Page, UserResponse } from "@/types/api";
 import { TwoWeekRecordCalendar } from "./_components/two-week-record-calendar";
 
 export default function Home() {
-  const [habits, setHabits] = useState<HabitResponse[]>([]);
+  const [habits, setHabits] = useState<HabitWithRecordsResponse[]>([]);
   const [user, setUser] = useState<UserResponse | null>(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -31,15 +31,14 @@ export default function Home() {
       try {
         const token = requireAccessToken();
         const [habitResponse, userResponse] = await Promise.all([
-          apiFetch<Page<HabitResponse>>("/me/habits/?days=14", {
+          apiFetch<Page<HabitWithRecordsResponse>>("/me/habits/?days=14", {
             token,
             signal: controller.signal,
           }),
-          null
-          // apiFetch<UserResponse>("/me", {
-          //   token,
-          //   signal: controller.signal,
-          // }),
+          apiFetch<UserResponse>("/me/", {
+            token,
+            signal: controller.signal,
+          }),
         ]);
 
         setHabits(habitResponse.results);
@@ -141,7 +140,7 @@ export default function Home() {
   );
 }
 
-function HabitCard({ habit, index }: { habit: HabitResponse; index: number }) {
+function HabitCard({ habit, index }: { habit: HabitWithRecordsResponse; index: number }) {
   const accentClasses = ["bg-primary-light", "bg-secondary", "bg-accent-yellow"];
   const accentClass = accentClasses[index % accentClasses.length];
 
@@ -192,7 +191,7 @@ function DashboardSummary({
   habits,
   summary,
 }: {
-  habits: HabitResponse[];
+  habits: HabitWithRecordsResponse[];
   summary: {
     totalRecords: number;
     completedToday: number;

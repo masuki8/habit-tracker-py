@@ -79,7 +79,6 @@ export default function SettingsPage() {
         method: 'PUT',
         token,
         body: JSON.stringify({
-          email: null,
           name: name.trim(),
           password: password || null,
         }),

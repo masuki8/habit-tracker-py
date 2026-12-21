@@ -44,7 +44,7 @@ export function MonthlyRecordCalendar({ habitId }: MonthlyCalendarProps) {
       try {
         const token = requireAccessToken();
         const response = await apiFetch<MonthlyRecordsResponse>(
-          `/habits/${habitId}/month/${format(displayMonth, "yyyy-MM")}`,
+          `/me/habits/${habitId}/month/${format(displayMonth, "yyyy-MM")}/`,
           { token, signal: controller.signal },
         );
         setRecordsByDate(
