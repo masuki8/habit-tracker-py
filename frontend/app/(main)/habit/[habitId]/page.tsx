@@ -9,7 +9,7 @@ import { ErrorScreen } from "@/components/ui/error-screen";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { ApiError, apiFetch } from "@/lib/api";
 import { requireAccessToken } from "@/lib/auth-session";
-import type { HabitResponse, RecordResponse } from "@/types/api";
+import type { HabitResponse, Page, RecordResponse } from "@/types/api";
 import { Card } from "../../_components/card";
 import { MonthlyRecordCalendar } from "../../_components/monthly-record-calendar";
 
@@ -35,11 +35,11 @@ export default function HabitDetailPage() {
         const token = requireAccessToken();
 
         const [habitResponse, recordsResponse] = await Promise.all([
-          apiFetch<HabitResponse>(`/me/habits/${habitId}`, {
+          apiFetch<HabitResponse>(`/me/habits/${habitId}/`, {
             token,
             signal: controller.signal,
           }),
-          apiFetch<RecordResponse[]>(`/me/habits/${habitId}/records`, {
+          apiFetch<Page<RecordResponse>>(`/me/records/?habit_id=${habitId}`, {
             token,
             signal: controller.signal,
           }),
@@ -47,8 +47,8 @@ export default function HabitDetailPage() {
 
         setHabit(habitResponse);
         setRecords(
-          recordsResponse.toSorted(
-            (a, b) => b.recordDate.localeCompare(a.recordDate) || b.id - a.id,
+          recordsResponse.results.toSorted(
+            (a, b) => b.recorded.localeCompare(a.recorded) || b.id - a.id,
           ),
         );
       } catch (requestError) {
@@ -151,8 +151,8 @@ function RecordCard({ record }: { record: RecordResponse }) {
     <Card className="transition hover:-translate-y-0.5 hover:shadow-[0_12px_36px_rgba(29,29,29,0.07)]">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <time className="text-sm font-semibold" dateTime={record.recordDate}>
-            {record.recordDate}
+          <time className="text-sm font-semibold" dateTime={record.recorded}>
+            {record.recorded}
           </time>
           <p className="mt-2 whitespace-pre-wrap text-sm text-gray-700">
             {record.content || "メモはありません。"}
@@ -170,7 +170,7 @@ function RecordCard({ record }: { record: RecordResponse }) {
           </div>
           <Link
             href={`/record/${record.id}/edit`}
-            aria-label={`${record.recordDate}の記録を編集`}
+            aria-label={`${record.recorded}の記録を編集`}
             className="rounded p-1 text-gray-500 transition hover:text-primary"
           >
             <Pencil className="size-5" aria-hidden="true" />

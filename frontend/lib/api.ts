@@ -20,11 +20,14 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const requestHeaders = new Headers(headers);
 
+  if (!requestHeaders.has("Accept")) {
+    requestHeaders.set("Accept", "application/json");
+  }
   if (requestOptions.body && !requestHeaders.has("Content-Type")) {
     requestHeaders.set("Content-Type", "application/json");
   }
   if (token) {
-    requestHeaders.set("Authorization", `Bearer ${token}`);
+    requestHeaders.set("Authorization", `Token ${token}`);
   }
 
   const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
@@ -33,11 +36,16 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
   });
 
   if (!response.ok) {
+    const fallbackMessage = `API request failed (${response.status})`;
+    const contentType = response.headers.get("Content-Type")?.toLowerCase();
+    if (contentType?.includes("text/html") || contentType?.includes("application/xhtml+xml")) {
+      throw new ApiError(response.status, fallbackMessage);
+    }
     const responseBody = await response.text();
     const errorBody = parseErrorBody(responseBody);
     throw new ApiError(
       response.status,
-      errorBody.message || `API request failed (${response.status})`,
+      errorBody.message || fallbackMessage,
       errorBody.code,
     );
   }

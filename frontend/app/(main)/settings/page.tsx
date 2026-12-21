@@ -31,12 +31,12 @@ export default function SettingsPage() {
 
     async function fetchMe() {
       try {
-        const accessToken = requireAccessToken();
+        const token = requireAccessToken();
         const user = await apiFetch<UserResponse>('/me', {
-          token: accessToken,
+          token: token,
           signal: controller.signal,
         });
-        setToken(accessToken);
+        setToken(token);
         setName(user.name);
         setEmail(user.email);
         setAccountId(user.accountId ?? '');

@@ -21,12 +21,12 @@ export default function CreateRecordPage() {
       body: JSON.stringify(value),
     });
     saveFlashMessage({ message: "記録を登録しました。", variant: "success" });
-    router.push(`/habit/${value.habitId}`);
+    router.push(`/habit/${value.habit}`);
   }
 
   const initialValue: RecordFormValue = {
-    habitId: requestedHabitId,
-    recordDate: format(new Date(), DATE_FORMAT),
+    habit: requestedHabitId,
+    recorded: format(new Date(), DATE_FORMAT),
     content: "",
     level: DEFAULT_LEVEL,
     imageUrl: null,

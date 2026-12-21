@@ -9,7 +9,7 @@ type DayCellProps = DailyRecordResponse & {
 };
 
 export function DayCell({
-  recordDate,
+  recorded,
   level,
   isOutside = false,
 }: DayCellProps) {
@@ -23,7 +23,7 @@ export function DayCell({
   };
 
   const normalizedLevel = Math.min(level ?? 0, 5);
-  const formattedDate = format(parseISO(recordDate), "yyyy-M-d", {
+  const formattedDate = format(parseISO(recorded), "yyyy-M-d", {
     locale: ja,
   });
   const recordLabel = normalizedLevel === 0 ? "" : `Level : ${normalizedLevel}`;

@@ -55,7 +55,7 @@ export default function EditRecordPage() {
       body: JSON.stringify(value),
     });
     saveFlashMessage({ message: "記録を更新しました。", variant: "success" });
-    router.push(`/habit/${value.habitId}`);
+    router.push(`/habit/${value.habit}`);
   }
 
   if (isLoading) return <LoadingScreen message="記録を読み込んでいます..." />;
@@ -67,8 +67,8 @@ export default function EditRecordPage() {
   }
 
   const initialValue: RecordFormValue = {
-    habitId: String(record.habitId),
-    recordDate: record.recordDate,
+    habit: String(record.habit),
+    recorded: record.recorded,
     content: record.content ?? "",
     level: record.level ?? DEFAULT_LEVEL,
     imageUrl: record.imageUrl,

@@ -17,7 +17,7 @@ import { FormCard } from "@/components/ui/form-card";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import type { HabitResponse, TemplateResponse } from "@/types/api";
+import type { HabitResponse, Page, TemplateResponse } from "@/types/api";
 import { requireAccessToken } from "@/lib/auth-session";
 import { ApiError, apiFetch } from "@/lib/api";
 import { saveFlashMessage } from "@/lib/flash-message";
@@ -27,15 +27,15 @@ export const DEFAULT_LEVEL = 3;
 const LEVELS = [1, 2, 3, 4, 5];
 
 export type RecordFormValue = {
-  habitId: string;
-  recordDate: string;
+  habit: string;
+  recorded: string;
   content: string;
   level: number;
   imageUrl: string | null;
 };
 
-export type RecordFormSubmission = Omit<RecordFormValue, "habitId"> & {
-  habitId: number;
+export type RecordFormSubmission = Omit<RecordFormValue, "habit"> & {
+  habit: number;
 };
 
 type RecordFormProps = {
@@ -64,11 +64,11 @@ export function RecordForm({ mode, initialValue, onSubmit }: RecordFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [template, setTemplate] = useState("");
   const [isTemplateLoading, setIsTemplateLoading] = useState(
-    Boolean(initialValue.habitId),
+    Boolean(initialValue.habit),
   );
   const today = format(new Date(), DATE_FORMAT);
-  const habit = habits.find((item) => String(item.id) === value.habitId);
-  const minDate = habit?.createdAt.slice(0, 10) ?? today;
+  const habit = habits.find((item) => String(item.id) === value.habit);
+  const minDate = habit?.created.slice(0, 10) ?? today;
   const copy = COPY[mode];
 
   useEffect(() => {
@@ -77,11 +77,11 @@ export function RecordForm({ mode, initialValue, onSubmit }: RecordFormProps) {
     async function fetchHabits() {
       try {
         const token = requireAccessToken();
-        const fetchedHabits = await apiFetch<HabitResponse[]>("/me/habits", {
+        const fetchedHabits = await apiFetch<Page<HabitResponse>>("/me/habits/", {
           token,
           signal: controller.signal,
         });
-        setHabits(fetchedHabits);
+        setHabits(fetchedHabits.results);
       } catch (requestError) {
         if (controller.signal.aborted) return;
 
@@ -100,7 +100,7 @@ export function RecordForm({ mode, initialValue, onSubmit }: RecordFormProps) {
   }, []);
 
   useEffect(() => {
-    if (!value.habitId) return;
+    if (!value.habit) return;
 
     const controller = new AbortController();
 
@@ -110,14 +110,15 @@ export function RecordForm({ mode, initialValue, onSubmit }: RecordFormProps) {
 
       try {
         const token = requireAccessToken();
-        const response = await apiFetch<TemplateResponse>(
-          `/me/habits/${value.habitId}/template`,
+        const response = await apiFetch<Page<TemplateResponse>>(
+          `/me/templates?habit_id=${value.habit}`,
           {
+            method: "GET",
             token,
             signal: controller.signal,
           },
         );
-        setTemplate(response.content);
+        setTemplate(response.results[0].content);
       } catch {
         if (!controller.signal.aborted) setTemplate("");
       } finally {
@@ -127,25 +128,25 @@ export function RecordForm({ mode, initialValue, onSubmit }: RecordFormProps) {
 
     fetchTemplate();
     return () => controller.abort();
-  }, [value.habitId]);
+  }, [value.habit]);
 
   function update(patch: Partial<RecordFormValue>) {
     setValue((current) => ({ ...current, ...patch }));
   }
 
-  function changeHabit(habitId: string) {
-    const nextHabit = habits.find((item) => String(item.id) === habitId);
-    const nextMinDate = nextHabit?.createdAt.slice(0, 10);
+  function changeHabit(habit: string) {
+    const nextHabit = habits.find((item) => String(item.id) === habit);
+    const nextMinDate = nextHabit?.created.slice(0, 10);
 
     setError("");
     setTemplate("");
-    setIsTemplateLoading(Boolean(habitId));
+    setIsTemplateLoading(Boolean(habit));
     update({
-      habitId,
-      recordDate:
-        nextMinDate && value.recordDate < nextMinDate
+      habit,
+      recorded:
+        nextMinDate && value.recorded < nextMinDate
           ? today
-          : value.recordDate,
+          : value.recorded,
     });
   }
 
@@ -179,7 +180,7 @@ export function RecordForm({ mode, initialValue, onSubmit }: RecordFormProps) {
     try {
       await onSubmit({
         ...value,
-        habitId: habit.id,
+        habit: habit.id,
         content: value.content.trim(),
       });
     } catch (requestError) {
@@ -228,14 +229,14 @@ export function RecordForm({ mode, initialValue, onSubmit }: RecordFormProps) {
         </div>
         <HabitSelector
           habits={habits}
-          value={value.habitId}
+          value={value.habit}
           onChange={changeHabit}
         />
-        <RecordDatePicker
-          value={value.recordDate}
+        <RecordedPicker
+          value={value.recorded}
           min={minDate}
           max={today}
-          onChange={(recordDate) => update({ recordDate })}
+          onChange={(recorded) => update({ recorded })}
         />
         <LevelPicker
           value={value.level}
@@ -273,7 +274,7 @@ export function RecordForm({ mode, initialValue, onSubmit }: RecordFormProps) {
   );
 }
 
-function RecordDatePicker({
+function RecordedPicker({
   value,
   min,
   max,
@@ -373,7 +374,7 @@ function HabitSelector({
 }: {
   habits: HabitResponse[];
   value: string;
-  onChange: (habitId: string) => void;
+  onChange: (habit: string) => void;
 }) {
   return (
     <div className="space-y-2">
@@ -405,33 +406,41 @@ function TemplateRegistor({
   onSaved: (content: string) => void;
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [template, setTemplate] = useState<TemplateResponse>();
   async function onClick() {
     if (!habit || !content) return;
     setIsSubmitting(true);
     try {
       const token = requireAccessToken();
-      let templateExists = false;
       try {
-        const template = await apiFetch<TemplateResponse>(
-          `/me/habits/${habit.id}/template`,
+        const { results } = await apiFetch<Page<TemplateResponse>>(
+          `/me/templates?habit_id=${habit.id}`,
           {
             method: "GET",
             token,
           },
         );
-        templateExists = true;
+        setTemplate(results[0]);
       } catch (error) {
         if (error instanceof ApiError && error.status === 404) {
-          templateExists = false;
+          setTemplate(undefined);
         } else {
           throw error;
         }
       }
-      await apiFetch(`/me/habits/${habit.id}/template`, {
-        method: templateExists ? "PUT" : "POST",
-        token,
-        body: JSON.stringify({ content: content }),
-      });
+      if (!template) {
+        await apiFetch(`/me/templates/`, {
+          method: "POST",
+          token,
+          body: JSON.stringify({ habit: habit.id ,content: content }),
+        });
+      } else {
+        await apiFetch(`/me/templates/${template.id}`, {
+          method: "PATCH",
+          token,
+          body: JSON.stringify({ content: content }),
+        });
+      }
       saveFlashMessage({
         message: "テンプレートを登録しました。",
         variant: "success",

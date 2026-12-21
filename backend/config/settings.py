@@ -25,7 +25,7 @@ SECRET_KEY = "django-insecure-fq@(1uzo0ud$_9zb1eya9nh-2xcvr2jk@zbpb$iqhu3zca_jnz
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["backend", "localhost"]
 
 
 # Application definition
@@ -140,3 +140,10 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
     ],
 }
+
+APPEND_SLASH=False
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]

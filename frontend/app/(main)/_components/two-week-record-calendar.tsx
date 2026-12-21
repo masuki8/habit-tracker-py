@@ -13,7 +13,7 @@ function createWeek(startDate: Date, recordsByDate: Map<string, number>) {
     const formattedDate = format(date, "yyyy-MM-dd");
 
     return {
-      recordDate: formattedDate,
+      recorded: formattedDate,
       level: recordsByDate.get(formattedDate) ?? 0,
     };
   });
@@ -21,7 +21,7 @@ function createWeek(startDate: Date, recordsByDate: Map<string, number>) {
 
 export function TwoWeekRecordCalendar({ records }: TwoWeekRecordCalendarProps) {
   const recordsByDate = new Map(
-    records.map((record) => [record.recordDate, record.level]),
+    records.map((record) => [record.recorded, record.level]),
   );
   const currentWeekStart = startOfWeek(new Date(), { weekStartsOn: 0 });
   const previousWeekStart = subWeeks(currentWeekStart, 1);
@@ -44,7 +44,7 @@ export function TwoWeekRecordCalendar({ records }: TwoWeekRecordCalendarProps) {
         <div key={index}>
           <div className="grid grid-cols-7 gap-2">
             {week.map((day) => (
-              <DayCell key={day.recordDate} recordDate={day.recordDate} level={day.level} />
+              <DayCell key={day.recorded} recorded={day.recorded} level={day.level} />
             ))}
           </div>
         </div>

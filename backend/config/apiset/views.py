@@ -4,6 +4,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.authtoken.views import ObtainAuthToken
 
 from config.serializers import GroupSerializer, UserSerializer
 
@@ -27,6 +28,10 @@ class GroupViewSet(viewsets.ModelViewSet):
     serializer_class = GroupSerializer
     permission_classes = [permissions.IsAdminUser]
 
+class LoginView(ObtainAuthToken):
+    
+    authentication_classes = []
+    
 
 @api_view(["POST"])
 def logout_view(request):

@@ -27,15 +27,15 @@ export default function Login() {
     setIsSubmitting(true);
 
     try {
-      const response = await apiFetch<LoginResponse>('/api-auth/login', {
+      const response = await apiFetch<LoginResponse>('/login/', {
         method: 'POST',
         body: JSON.stringify({
-          email: email.trim(),
+          username: email.trim(),
           password,
         }),
       });
 
-      saveSession(response.accessToken, response.expiresIn);
+      saveSession(response.token);
       router.replace('/');
     } catch (requestError) {
       const message = requestError instanceof Error ? requestError.message : '';

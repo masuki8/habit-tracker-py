@@ -9,6 +9,7 @@ import { HabitForm, type HabitFormValue } from "../_components/habit-form";
 
 const INITIAL_VALUE: HabitFormValue = {
   title: "",
+  icon: "",
   description: "",
 };
 
@@ -17,7 +18,7 @@ export default function CreateHabitPage() {
 
   async function createHabit(value: HabitFormValue) {
     const token = requireAccessToken();
-    await apiFetch("/me/habits", {
+    await apiFetch("/me/habits/", {
       method: "POST",
       token,
       body: JSON.stringify(value),

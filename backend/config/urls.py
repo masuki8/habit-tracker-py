@@ -28,7 +28,7 @@ router.register(r"groups", views.GroupViewSet)
 urlpatterns = [
     path("", include(router.urls)),
     path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
-    path("api-login/", auth_views.obtain_auth_token),
-    path("api-logout/", views.logout_view),
-    path("", include("habits.urls")),
+    path("api/login/", views.LoginView.as_view()),
+    path("api/logout/", views.logout_view),
+    path("api/", include("habits.urls")),
 ]

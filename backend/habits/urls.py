@@ -3,7 +3,7 @@ from rest_framework.routers import SimpleRouter
 from habits.views import HabitViewSet, RecordViewSet, TemplateViewSet
 
 router = SimpleRouter()
-router.register("habits", HabitViewSet, basename="habit")
-router.register("records", RecordViewSet, basename="record")
-router.register("templates", TemplateViewSet, basename="template")
+router.register("me/habits", HabitViewSet, basename="habit")
+router.register("me/records", RecordViewSet, basename="record")
+router.register("me/templates", TemplateViewSet, basename="template")
 urlpatterns = [path("", include(router.urls))]

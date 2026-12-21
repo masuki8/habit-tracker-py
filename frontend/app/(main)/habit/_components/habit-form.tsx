@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 export type HabitFormValue = {
   title: string;
+  icon: string;
   description: string;
 };
 
@@ -49,6 +50,7 @@ export function HabitForm({ mode, initialValue, onSubmit }: HabitFormProps) {
     try {
       await onSubmit({
         title: value.title.trim(),
+        icon: value.icon.trim(),
         description: value.description.trim(),
       });
     } catch (requestError) {
@@ -91,6 +93,13 @@ export function HabitForm({ mode, initialValue, onSubmit }: HabitFormProps) {
             onChange={(event) => update({ title: event.target.value })}
           />
         </div>
+
+        <Input
+          id="habit-icon"
+          required
+          value={value.icon}
+          onChange={(event) => update({ icon: event.target.value })}
+        />
 
         <div className="space-y-2">
           <Label htmlFor="habit-description">説明</Label>

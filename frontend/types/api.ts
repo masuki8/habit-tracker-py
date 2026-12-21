@@ -1,24 +1,33 @@
+export type Page<T> = {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}
+
 export type HabitResponse = {
   id: number;
+  user: number;
   title: string;
   description: string | null;
-  userId: number;
+  icon: string;
   recordsCount: number;
-  twoWeekRecords: DailyRecordResponse[];
-  createdAt: string;
+  records: DailyRecordResponse[];
+  created: string;
+  updated: string;
 };
 
 export type RecordResponse = {
   id: number;
-  habitId: number;
+  habit: number;
   content: string | null;
   imageUrl: string | null;
-  recordDate: string;
+  recorded: string;
   level: number | null;
 };
 
 export type DailyRecordResponse = {
-  recordDate: string;
+  recorded: string;
   level: number;
 };
 
@@ -29,7 +38,7 @@ export type MonthlyRecordsResponse = {
 
 export type TemplateResponse = {
   id: number;
-  habitId: number;
+  habit: number;
   content: string;
   createdAt: string;
   updatedAt: string;
@@ -43,9 +52,7 @@ export type UserResponse = {
 };
 
 export type LoginResponse = {
-  accessToken: string;
-  tokenType: string;
-  expiresIn: number;
+  token: string;
 };
 
 export type AccountIdAvailabilityResponse = {

@@ -3,9 +3,18 @@ from habits.models import Habit, Record, Template
 
 
 class HabitSerializer(serializers.ModelSerializer):
+    
+    recordsCount = serializers.SerializerMethodField()
+
+    def get_recordsCount(self, habit):
+        count = getattr(habit, "recordsCount", None)
+        if count is None:
+            return habit.records.count()
+        return count
+    
     class Meta:
         model = Habit
-        fields = ["id", "user", "created", "updated", "title", "description", "icon"]
+        fields = ["id", "user", "created", "updated", "title", "description", "icon", "recordsCount"]
         read_only_fields = ["id", "user", "created", "updated"]
 
 

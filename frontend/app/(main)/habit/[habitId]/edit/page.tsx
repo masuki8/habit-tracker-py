@@ -9,7 +9,7 @@ import { apiFetch } from "@/lib/api";
 import { requireAccessToken } from "@/lib/auth-session";
 import { saveFlashMessage } from "@/lib/flash-message";
 import { type PageLoadError, toPageLoadError } from "@/lib/page-load-error";
-import type { HabitResponse } from "@/types/api";
+import type { HabitResponse, Page } from "@/types/api";
 import {
   HabitForm,
   type HabitFormValue,
@@ -34,6 +34,7 @@ export default function EditHabitPage() {
         });
         setValue({
           title: habit.title,
+          icon: habit.icon,
           description: habit.description ?? "",
         });
       } catch (requestError) {

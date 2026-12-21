@@ -8,7 +8,7 @@ import { LoadingScreen } from "@/components/ui/loading-screen";
 import { useSession } from "@/hooks/use-session";
 import { apiFetch } from "@/lib/api";
 import { clearSession, requireAccessToken } from "@/lib/auth-session";
-import type { HabitResponse } from "@/types/api";
+import type { HabitResponse, Page } from "@/types/api";
 import SideNav from "./_components/sidenav";
 
 export default function MainLayout({
@@ -34,14 +34,14 @@ export default function MainLayout({
     const controller = new AbortController();
     const token = requireAccessToken();
 
-    apiFetch<HabitResponse[]>("/me/habits", {
+    apiFetch<Page<HabitResponse>>("/me/habits/", {
       token,
       signal: controller.signal,
     })
-      .then(setNavigationHabits)
-      .catch(() => {
-        if (!controller.signal.aborted) setNavigationHabits([]);
-      });
+    .then(({results}) => setNavigationHabits(results))
+    .catch(() => {
+      if (!controller.signal.aborted) setNavigationHabits([]);
+    });
 
     return () => controller.abort();
   }, [isAuthenticated, pathname]);

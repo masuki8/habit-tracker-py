@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from django.db.models import Prefetch
+from django.db.models import Count,Prefetch
 from django.utils import timezone
 from django.utils.functional import cached_property
 from rest_framework import permissions, serializers, viewsets
@@ -42,7 +42,9 @@ class HabitViewSet(viewsets.ModelViewSet):
         return HabitSerializer
 
     def get_queryset(self):
-        queryset = Habit.objects.filter(user=self.request.user)
+        queryset = Habit.objects.filter(user=self.request.user).annotate(
+            recordsCount=Count("records"),
+        )
         if self.include_records:
             today = timezone.localdate()
             records = Record.objects.filter(

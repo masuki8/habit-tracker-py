@@ -49,7 +49,7 @@ export function MonthlyRecordCalendar({ habitId }: MonthlyCalendarProps) {
         );
         setRecordsByDate(
           new Map(
-            response.records.map((record) => [record.recordDate, record.level]),
+            response.records.map((record) => [record.recorded, record.level]),
           ),
         );
       } catch (requestError) {
@@ -108,13 +108,13 @@ export function MonthlyRecordCalendar({ habitId }: MonthlyCalendarProps) {
           </div>
         ))}
         {days.map((date) => {
-          const recordDate = format(date, "yyyy-MM-dd");
-          const level = recordsByDate.get(recordDate) ?? 0;
+          const recorded = format(date, "yyyy-MM-dd");
+          const level = recordsByDate.get(recorded) ?? 0;
           const isOutsideMonth = !isSameMonth(date, displayMonth);
           return (
             <DayCell
-              key={recordDate}
-              recordDate={recordDate}
+              key={recorded}
+              recorded={recorded}
               level={level}
               isOutside={isOutsideMonth}
             />

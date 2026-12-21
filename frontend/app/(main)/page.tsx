@@ -15,7 +15,7 @@ import { ErrorScreen } from "@/components/ui/error-screen";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { apiFetch } from "@/lib/api";
 import { requireAccessToken } from "@/lib/auth-session";
-import type { HabitResponse, UserResponse } from "@/types/api";
+import type { HabitResponse, Page, UserResponse } from "@/types/api";
 import { TwoWeekRecordCalendar } from "./_components/two-week-record-calendar";
 
 export default function Home() {
@@ -31,17 +31,18 @@ export default function Home() {
       try {
         const token = requireAccessToken();
         const [habitResponse, userResponse] = await Promise.all([
-          apiFetch<HabitResponse[]>("/me/habits", {
+          apiFetch<Page<HabitResponse>>("/me/habits/?days=14", {
             token,
             signal: controller.signal,
           }),
-          apiFetch<UserResponse>("/me", {
-            token,
-            signal: controller.signal,
-          }),
+          null
+          // apiFetch<UserResponse>("/me", {
+          //   token,
+          //   signal: controller.signal,
+          // }),
         ]);
 
-        setHabits(habitResponse);
+        setHabits(habitResponse.results);
         setUser(userResponse);
       } catch (requestError) {
         if (controller.signal.aborted) return;
@@ -68,8 +69,8 @@ export default function Home() {
     );
     const today = new Date().toLocaleDateString("sv-SE");
     const completedToday = habits.filter((habit) =>
-      habit.twoWeekRecords.some(
-        (record) => record.recordDate === today && record.level > 0,
+      habit.records.some(
+        (record) => record.recorded === today && record.level > 0,
       ),
     ).length;
 
@@ -173,7 +174,7 @@ function HabitCard({ habit, index }: { habit: HabitResponse; index: number }) {
       </div>
 
       <div className="min-w-0 border-t border-black/5 pt-4 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
-        <TwoWeekRecordCalendar records={habit.twoWeekRecords} />
+        <TwoWeekRecordCalendar records={habit.records} />
       </div>
 
       <Link
