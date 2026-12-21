@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -25,7 +26,9 @@ SECRET_KEY = "django-insecure-fq@(1uzo0ud$_9zb1eya9nh-2xcvr2jk@zbpb$iqhu3zca_jnz
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["backend", "localhost"]
+ALLOWED_HOSTS = [
+    host.strip() for host in os.environ.get("ALLOW_HOST", "").split(",") if host.strip()
+]
 
 
 # Application definition
@@ -145,6 +148,7 @@ REST_FRAMEWORK = {
 APPEND_SLASH=False
 
 CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
+    origin.strip()
+    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
 ]
