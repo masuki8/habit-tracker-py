@@ -98,7 +98,7 @@ export function HabitForm({ mode, initialValue, onSubmit }: HabitFormProps) {
           type="hidden"
           id="habit-icon"
           required
-          value={value.icon ?? 'circle-check-big'}
+          value={value.icon = 'circle-check-big'}
           onChange={(event) => update({ icon: event.target.value })}
         />
 
