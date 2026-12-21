@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -10,14 +11,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LoadingScreen } from '@/components/ui/loading-screen';
 import { apiFetch } from '@/lib/api';
-import { requireAccessToken } from '@/lib/auth-session';
+import { clearSession, requireAccessToken } from '@/lib/auth-session';
 import { saveFlashMessage } from '@/lib/flash-message';
 import type { UserResponse } from '@/types/api';
 
 export default function SettingsPage() {
-  const [token, setToken] = useState('');
+  const router = useRouter();
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
   const [accountId, setAccountId] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
@@ -32,13 +32,11 @@ export default function SettingsPage() {
     async function fetchMe() {
       try {
         const token = requireAccessToken();
-        const user = await apiFetch<UserResponse>('/me', {
-          token: token,
+        const user = await apiFetch<UserResponse>('/me/', {
+          token,
           signal: controller.signal,
         });
-        setToken(token);
         setName(user.name);
-        setEmail(user.email);
         setAccountId(user.accountId ?? '');
       } catch (requestError) {
         if (!controller.signal.aborted) {
@@ -64,8 +62,8 @@ export default function SettingsPage() {
       setError('名前は2文字以上で入力してください。');
       return;
     }
-    if (password && password.length < 6) {
-      setError('パスワードは6文字以上で入力してください。');
+    if (password && password.length < 8) {
+      setError('パスワードは8文字以上で入力してください。');
       return;
     }
     if (password !== passwordConfirmation) {
@@ -75,9 +73,9 @@ export default function SettingsPage() {
 
     setIsSubmitting(true);
     try {
-      await apiFetch<UserResponse>('/me', {
+      await apiFetch<UserResponse>('/me/', {
         method: 'PUT',
-        token,
+        token: requireAccessToken(),
         body: JSON.stringify({
           name: name.trim(),
           password: password || null,
@@ -85,7 +83,14 @@ export default function SettingsPage() {
       });
       setPassword('');
       setPasswordConfirmation('');
-      saveFlashMessage({ message: '設定を更新しました。', variant: 'success' });
+      saveFlashMessage({
+        message: password ? 'パスワードを変更しました。再ログインしてください。' : '設定を更新しました。',
+        variant: 'success',
+      });
+      if (password) {
+        clearSession();
+        router.replace('/login/');
+      }
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -110,7 +115,7 @@ export default function SettingsPage() {
           </p>
         </div>
         <div>
-          <Label htmlFor="settings-name">ユーザー名</Label>
+          <Label htmlFor="settings-name">表示名</Label>
           <Input
             id="settings-name"
             minLength={2}
@@ -129,16 +134,12 @@ export default function SettingsPage() {
           </p>
         </div>
         <div>
-          <Label htmlFor="settings-email">メールアドレス</Label>
-          <Input id="settings-email" type="email" value={email} disabled />
-        </div>
-        <div>
           <Label htmlFor="settings-password">新しいパスワード</Label>
           <Input
             id="settings-password"
             type="password"
             autoComplete="new-password"
-            minLength={6}
+            minLength={8}
             placeholder="変更する場合のみ入力"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -152,7 +153,7 @@ export default function SettingsPage() {
             id="settings-password-confirmation"
             type="password"
             autoComplete="new-password"
-            minLength={6}
+            minLength={8}
             value={passwordConfirmation}
             onChange={(event) => setPasswordConfirmation(event.target.value)}
           />

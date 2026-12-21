@@ -1,14 +1,17 @@
 from datetime import timedelta
 
-from django.db.models import Count,Prefetch
+from django.db.models import Count, Max, Prefetch
 from django.utils import timezone
 from django.utils.functional import cached_property
 from rest_framework import permissions, serializers, viewsets
+from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
 from habits.models import Habit, Record, Template
 from habits.serializers import (
     HabitReadSerializer,
     HabitSerializer,
+    HeatMapRecordSerializer,
     RecordSerializer,
     TemplateSerializer,
 )
@@ -44,7 +47,7 @@ class HabitViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = Habit.objects.filter(user=self.request.user).annotate(
             recordsCount=Count("records"),
-        )
+        ).order_by("created", "pk")
         if self.include_records:
             today = timezone.localdate()
             records = Record.objects.filter(
@@ -57,6 +60,18 @@ class HabitViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+    @action(detail=True, methods=["get"], url_path=r"month/(?P<month>[0-9]{4}-[0-9]{2})")
+    def month(self, request, pk=None, month=None):
+        habit = self.get_object()
+        period = serializers.DateField().run_validation(f"{month}-01")
+        records = (
+            habit.records.filter(recorded__year=period.year, recorded__month=period.month)
+            .values("recorded")
+            .annotate(level=Max("level"))
+            .order_by("recorded")
+        )
+        return Response({"month": month, "records": HeatMapRecordSerializer(records, many=True).data})
 
 
 class HabitRelatedViewSet(viewsets.ModelViewSet):

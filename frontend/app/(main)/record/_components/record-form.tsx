@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import type { HabitResponse, Page, TemplateResponse } from "@/types/api";
 import { requireAccessToken } from "@/lib/auth-session";
-import { ApiError, apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 import { saveFlashMessage } from "@/lib/flash-message";
 
 export const DATE_FORMAT = "yyyy-MM-dd";
@@ -117,7 +117,7 @@ export function RecordForm({ mode, initialValue, onSubmit }: RecordFormProps) {
             signal: controller.signal,
           },
         );
-        setTemplate(response.results[0].content);
+        if (!controller.signal.aborted) setTemplate(response.results[0]?.content ?? "");
       } catch {
         if (!controller.signal.aborted) setTemplate("");
       } finally {
@@ -405,28 +405,16 @@ function TemplateRegistor({
   onSaved: (content: string) => void;
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [template, setTemplate] = useState<TemplateResponse>();
   async function onClick() {
     if (!habit || !content) return;
     setIsSubmitting(true);
     try {
       const token = requireAccessToken();
-      try {
-        const { results } = await apiFetch<Page<TemplateResponse>>(
-          `/me/templates?habit_id=${habit.id}`,
-          {
-            method: "GET",
-            token,
-          },
-        );
-        setTemplate(results[0]);
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 404) {
-          setTemplate(undefined);
-        } else {
-          throw error;
-        }
-      }
+      const { results } = await apiFetch<Page<TemplateResponse>>(
+        `/me/templates/?habit_id=${habit.id}`,
+        { token },
+      );
+      const template = results[0];
       if (!template) {
         await apiFetch(`/me/templates/`, {
           method: "POST",

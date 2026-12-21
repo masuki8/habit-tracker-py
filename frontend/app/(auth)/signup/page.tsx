@@ -14,14 +14,13 @@ import { useAccountIdAvailability } from "@/hooks/use-account-id-availability";
 import { ACCOUNT_ID_MAX_LENGTH, ACCOUNT_ID_MIN_LENGTH } from "@/lib/account-id";
 import { ApiError, apiFetch } from "@/lib/api";
 import { saveFlashMessage } from "@/lib/flash-message";
-import { saveLoginEmail } from "@/lib/login-email";
+import { saveLoginUsername } from "@/lib/login-username";
 import type { UserResponse } from "@/types/api";
 
 export default function SignUp() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [accountId, setAccountId] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
   const [error, setError] = useState("");
@@ -29,7 +28,7 @@ export default function SignUp() {
   const { normalizedAccountId, status: accountIdStatus } =
     useAccountIdAvailability({
       accountId,
-      endpoint: "/users/account-id-availability",
+      endpoint: "/users/account-id-availability/",
     });
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -46,8 +45,8 @@ export default function SignUp() {
       return;
     }
 
-    if (password.length < 6) {
-      setError("パスワードは6文字以上で入力してください。");
+    if (password.length < 8) {
+      setError("パスワードは8文字以上で入力してください。");
       return;
     }
 
@@ -57,15 +56,13 @@ export default function SignUp() {
     }
 
     setIsSubmitting(true);
-    const trimmedEmail = email.trim();
 
     try {
-      await apiFetch<UserResponse>("/users", {
+      await apiFetch<UserResponse>("/users/", {
         method: "POST",
         body: JSON.stringify({
           name: name.trim(),
           accountId: normalizedAccountId,
-          email: trimmedEmail,
           password,
         }),
       });
@@ -73,25 +70,9 @@ export default function SignUp() {
         message: "アカウントが作成されました。ログインしてください。",
         variant: "success",
       });
-      saveLoginEmail(trimmedEmail);
-      router.push("/login");
+      saveLoginUsername(normalizedAccountId);
+      router.push("/login/");
     } catch (requestError) {
-      if (requestError instanceof ApiError && requestError.status === 409) {
-        if (requestError.code === "EMAIL_ALREADY_REGISTERED") {
-          saveFlashMessage({
-            message: "このメールアドレスは登録済みです。ログインしてください。",
-            variant: "info",
-          });
-          saveLoginEmail(trimmedEmail);
-          router.push("/login");
-          return;
-        }
-        if (requestError.code === "ACCOUNT_ID_ALREADY_REGISTERED") {
-          setError("このアカウントIDはすでに使用されています。");
-          return;
-        }
-      }
-
       if (requestError instanceof ApiError && requestError.status === 409) {
         setError("このアカウントIDはすでに使用されています。");
         return;
@@ -116,13 +97,13 @@ export default function SignUp() {
         </div>
         <form className="space-y-5" onSubmit={handleSubmit} noValidate>
           <div>
-            <Label htmlFor="name">ユーザー名</Label>
+            <Label htmlFor="name">表示名</Label>
             <Input
               id="name"
               name="name"
               type="text"
               autoComplete="name"
-              placeholder="ユーザー名"
+              placeholder="表示名"
               minLength={2}
               required
               value={name}
@@ -130,7 +111,7 @@ export default function SignUp() {
             />
           </div>
           <div>
-            <Label htmlFor="account-id">アカウントID</Label>
+            <Label htmlFor="account-id">ユーザー名（アカウントID）</Label>
             <Input
               id="account-id"
               name="accountId"
@@ -147,28 +128,14 @@ export default function SignUp() {
             <AccountIdStatusMessage status={accountIdStatus} />
           </div>
           <div>
-            <Label htmlFor="email">メールアドレス</Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </div>
-          <div>
             <Label htmlFor="password">パスワード</Label>
             <Input
               id="password"
               name="password"
               type="password"
               autoComplete="new-password"
-              placeholder="6文字以上"
-              minLength={6}
+              placeholder="8文字以上"
+              minLength={8}
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -182,7 +149,7 @@ export default function SignUp() {
               type="password"
               autoComplete="new-password"
               placeholder="もう一度入力してください"
-              minLength={6}
+              minLength={8}
               required
               value={passwordConfirmation}
               onChange={(event) => setPasswordConfirmation(event.target.value)}

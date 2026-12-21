@@ -71,7 +71,7 @@ export default function HabitDetailPage() {
   }, [habitId, retryCount]);
 
   if (isLoading) return <LoadingScreen message="習慣を読み込んでいます..." />;
-  if (loadError?.isNotFound || !habit) {
+  if (loadError?.isNotFound) {
     return (
       <ErrorScreen
         title="習慣が見つかりません"
@@ -79,10 +79,10 @@ export default function HabitDetailPage() {
       />
     );
   }
-  if (loadError) {
+  if (loadError || !habit) {
     return (
       <ErrorScreen
-        message={loadError.message}
+        message={loadError?.message ?? "習慣の詳細を取得できませんでした。"}
         onRetry={() => {
           setIsLoading(true);
           setRetryCount((count) => count + 1);

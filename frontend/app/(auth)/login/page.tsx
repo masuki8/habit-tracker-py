@@ -9,14 +9,14 @@ import { FormCard } from '@/components/ui/form-card';
 import { ErrorMessage } from '@/components/ui/error-message';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { apiFetch } from '@/lib/api';
+import { ApiError, apiFetch } from '@/lib/api';
 import { saveSession } from '@/lib/auth-session';
-import { clearLoginEmail, getLoginEmail } from '@/lib/login-email';
+import { clearLoginUsername, getLoginUsername } from '@/lib/login-username';
 import type { LoginResponse } from '@/types/api';
 
 export default function Login() {
   const router = useRouter();
-  const [email, setEmail] = useState(getLoginEmail());
+  const [username, setUsername] = useState(getLoginUsername);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,8 +29,9 @@ export default function Login() {
     try {
       const response = await apiFetch<LoginResponse>('/login/', {
         method: 'POST',
+        credentials: 'omit',
         body: JSON.stringify({
-          username: email.trim(),
+          username: username.trim(),
           password,
         }),
       });
@@ -40,13 +41,13 @@ export default function Login() {
     } catch (requestError) {
       const message = requestError instanceof Error ? requestError.message : '';
       setError(
-        message.includes('401')
-          ? 'メールアドレスまたはパスワードが正しくありません。'
+        requestError instanceof ApiError && [400, 401].includes(requestError.status)
+          ? 'ユーザー名またはパスワードが正しくありません。'
           : message || 'ログインできませんでした。もう一度お試しください。',
       );
     } finally {
       setIsSubmitting(false);
-      clearLoginEmail();
+      clearLoginUsername();
     }
   }
 
@@ -61,18 +62,17 @@ export default function Login() {
 
           <form className="space-y-5" onSubmit={handleSubmit}>
             <div>
-              <Label htmlFor="email">メールアドレス</Label>
+              <Label htmlFor="username">ユーザー名（アカウントID）</Label>
               <Input
-                id="email"
-                name="email"
-                // type="email"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="you@example.com"
+                id="username"
+                name="username"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
                 autoFocus
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
               />
             </div>
 

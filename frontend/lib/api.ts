@@ -65,10 +65,14 @@ function parseErrorBody(responseBody: string): { code?: string; message: string 
       code?: string;
       message?: string;
       detail?: string;
+      [field: string]: unknown;
     };
+    const validationMessages = Object.values(parsed).flat().filter(
+      (value): value is string => typeof value === "string",
+    );
     return {
       code: parsed.code,
-      message: parsed.message ?? parsed.detail ?? responseBody,
+      message: parsed.message ?? parsed.detail ?? validationMessages.join(" "),
     };
   } catch {
     return { message: responseBody };

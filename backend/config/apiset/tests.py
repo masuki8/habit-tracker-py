@@ -75,3 +75,69 @@ class AccountPermissionTests(APITestCase):
         self.assertEqual(self.user.email, "member@example.com")
         self.assertEqual(list(self.user.groups.all()), [self.group])
         self.assertEqual(self.user.password, original_password)
+
+
+class SignupAndProfileTests(APITestCase):
+    def test_signup_login_update_and_logout(self):
+        password = "Sunrise!Cloud72-River"
+        signup = {
+            "accountId": "test_member",
+            "name": "Example Member", "password": password,
+        }
+        availability_url = "/api/users/account-id-availability/?accountId=test_member"
+        self.assertTrue(self.client.get(availability_url).data["available"])
+        response = self.client.post("/api/users/", signup, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(set(response.data), {"id", "accountId", "name", "email"})
+        self.assertEqual(User.objects.get(pk=response.data["id"]).username, "test_member")
+        self.assertEqual(response.data["email"], "")
+        self.assertFalse(self.client.get(availability_url).data["available"])
+        response = self.client.post("/api/users/", signup, format="json")
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.data["code"], "ACCOUNT_ID_ALREADY_REGISTERED")
+
+        response = self.client.post(
+            "/api/login/", {"username": signup["accountId"], "password": password}, format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get("/api/me/").status_code, 401)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {response.data['token']}")
+        response = self.client.put(
+            "/api/me/", {"name": "Updated Member", "email": None, "password": None}, format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["name"], "Updated Member")
+        self.assertEqual(response.data["email"], "")
+        self.assertEqual(response.data["accountId"], "test_member")
+        self.assertEqual(self.client.post("/api/logout/").status_code, 204)
+        self.assertEqual(self.client.get("/api/me/").status_code, 401)
+
+    def test_existing_account_can_log_in_with_its_account_id(self):
+        from config.apiset.models import AccountProfile
+
+        password = "Sunrise!Cloud72-River"
+        user = User.objects.create_user(
+            username="legacy@example.com", email="legacy@example.com", password=password,
+        )
+        AccountProfile.objects.create(user=user, account_id="legacy_member")
+        response = self.client.post(
+            "/api/login/", {"username": "legacy_member", "password": password}, format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {response.data['token']}")
+        response = self.client.get("/api/me/")
+        self.assertEqual(response.data["id"], user.pk)
+
+    def test_password_change_revokes_existing_token(self):
+        from rest_framework.authtoken.models import Token
+
+        user = User.objects.create_user(username="member", password="Sunrise!Cloud72-River")
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        response = self.client.patch(
+            "/api/me/", {"password": "Valley!Snow64-Blossom"}, format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get("/api/me/").status_code, 401)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("Valley!Snow64-Blossom"))
