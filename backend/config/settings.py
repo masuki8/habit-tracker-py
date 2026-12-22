@@ -82,10 +82,10 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": "habit-tracker",
-        "HOST": "db",
-        "USER": "admin",
-        "PASSWORD": "password",
+        "NAME": os.environ.get("DATABASES_NAME"),
+        "HOST": os.environ.get("DATABASES_HOST"),
+        "USER": os.environ.get("DATABASES_USER"),
+        "PASSWORD": os.environ.get("DATABASES_PASSWORD"),
     }
 }
 
