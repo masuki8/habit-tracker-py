@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DEBUG")
+DEBUG = os.getenv("DEBUG", False)
 
 ALLOWED_HOSTS = [
     host.strip() for host in os.environ.get("ALLOW_HOST", "").split(",") if host.strip()
@@ -133,12 +133,19 @@ STATIC_URL = "static/"
 MAILERS = {
     "default": {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        # "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        # "OPTIONS": {
+        #     "host": "smtp.example.net",
+        #     "use_tls": True,
+        #     "username": os.environ["EMAIL_ACCOUNT_ID"],
+        #     "password": os.environ["EMAIL_API_KEY"],
+        # },
     },
 }
 
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
-    "PAGE_SIZE": 10,
+    "PAGE_SIZE": 20,
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.TokenAuthentication",
         "rest_framework.authentication.SessionAuthentication",
@@ -152,3 +159,16 @@ CSRF_TRUSTED_ORIGINS = [
     for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
     if origin.strip()
 ]
+
+SECURE_PROXY_SSL_HEADER = (
+    "HTTP_X_FORWARDED_PROTO",
+    "https",
+)
+
+SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", True) 
+
+SECURE_HSTS_SECONDS = os.getenv("SECURE_HSTS_SECONDS", 3600)
+
+SESSION_COOKIE_SECURE = os.getenv("SESSION_COOKIE_SECURE", True)
+
+CSRF_COOKIE_SECURE = os.getenv("CSRF_COOKIE_SECURE", True)
