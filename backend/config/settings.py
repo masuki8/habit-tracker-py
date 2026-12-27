@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv("DEBUG", False)
+DEBUG = os.environ.get("DEBUG", "").strip().lower() in ("true", "1", "yes", "on")
 
 ALLOWED_HOSTS = [
     host.strip() for host in os.environ.get("ALLOW_HOST", "").split(",") if host.strip()
@@ -165,7 +165,7 @@ SECURE_PROXY_SSL_HEADER = (
     "https",
 )
 
-SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", True) 
+SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", True)
 
 SECURE_HSTS_SECONDS = os.getenv("SECURE_HSTS_SECONDS", 3600)
 
